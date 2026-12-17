@@ -31,6 +31,9 @@ func validateModel(m *Model) error {
 	if !m.API.Valid() {
 		return fmt.Errorf("model %q: api %q must be one of %s", m.ID, m.API, JoinAPIs("|"))
 	}
+	if m.Protocol == llmtypes.ProtocolSoniox && (m.API != APITranscription || m.AuthScheme != "bearer") {
+		return fmt.Errorf("model %q: soniox requires transcription api and bearer auth", m.ID)
+	}
 	if m.BaseURL == "" {
 		return fmt.Errorf("model %q: base_url is required", m.ID)
 	}

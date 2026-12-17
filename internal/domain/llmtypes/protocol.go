@@ -17,13 +17,14 @@ type Protocol string
 const (
 	ProtocolOpenAI    Protocol = "openai"
 	ProtocolAnthropic Protocol = "anthropic"
+	ProtocolSoniox    Protocol = "soniox"
 )
 
 // allProtocols lists every accepted Protocol value, in declaration order.
 // Catalog validation and operator-facing errors quote this slice so the
 // list of valid values lives in one place.
 func allProtocols() []Protocol {
-	return []Protocol{ProtocolOpenAI, ProtocolAnthropic}
+	return []Protocol{ProtocolOpenAI, ProtocolAnthropic, ProtocolSoniox}
 }
 
 // Valid reports whether p is one of the registered Protocol constants.

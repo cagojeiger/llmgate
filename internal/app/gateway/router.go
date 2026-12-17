@@ -12,6 +12,7 @@ import (
 	"llmgate/internal/domain/routing"
 	"llmgate/internal/platform/providers/anthropic"
 	"llmgate/internal/platform/providers/openai"
+	"llmgate/internal/platform/providers/soniox"
 )
 
 // providerFactory builds the chat Provider for one catalog model. This package
@@ -40,6 +41,7 @@ func defaultProviderFactories() routerFactories {
 		},
 		transcription: map[llmtypes.Protocol]transcriptionProviderFactory{
 			llmtypes.ProtocolOpenAI: openaiTranscriptionFactory,
+			llmtypes.ProtocolSoniox: sonioxTranscriptionFactory,
 		},
 	}
 }
@@ -126,6 +128,17 @@ func openaiTranscriptionFactory(m *catalog.Model) (llmtypes.TranscriptionProvide
 		AuthScheme:              m.AuthScheme,
 		Name:                    m.Vendor,
 	})
+}
+
+func sonioxTranscriptionFactory(m *catalog.Model) (llmtypes.TranscriptionProvider, error) {
+	apiKey, err := readAuthKey(m)
+	if err != nil {
+		var missing *missingAuthKeyError
+		if !errors.As(err, &missing) {
+			return nil, err
+		}
+	}
+	return soniox.New(m.BaseURL, apiKey), nil
 }
 
 func anthropicFactory(m *catalog.Model) (llmtypes.Provider, error) {

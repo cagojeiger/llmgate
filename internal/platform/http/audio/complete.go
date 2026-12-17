@@ -48,8 +48,8 @@ func (h *Handler) serveTranscription(w http.ResponseWriter, r *http.Request, req
 			slog.String("vendor", call.Vendor),
 			slog.String("err", werr.Error()),
 		)
-		return nil
 	}
+	// Audit the completed result even if the caller disconnected during delivery.
 	return result.Response
 }
 
@@ -71,6 +71,9 @@ func encodeTranscription(responseFormat string, resp *llmtypes.TranscriptionResp
 	case "vtt":
 		return []byte(resp.Text), "text/vtt; charset=utf-8", nil
 	default: // "", json, verbose_json
+		if len(resp.SonioxTokens) > 0 && !strings.EqualFold(responseFormat, "verbose_json") {
+			resp = &llmtypes.TranscriptionResponse{Text: resp.Text}
+		}
 		out, err := json.Marshal(resp)
 		if err != nil {
 			return nil, "", err

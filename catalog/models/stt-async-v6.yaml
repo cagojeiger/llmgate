@@ -1,0 +1,6 @@
+id: stt-async-v6
+vendor: soniox
+api: transcription
+protocol: soniox
+base_url: https://api.soniox.com/v1
+auth_scheme: bearer

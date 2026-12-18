@@ -99,6 +99,9 @@ type TranscriptionResponse struct {
 	Segments []TranscriptionSegment `json:"segments,omitempty"`
 	Words    []TranscriptionWord    `json:"words,omitempty"`
 
+	// SonioxTokens preserves token boundaries, millisecond timestamps and provider metadata.
+	SonioxTokens json.RawMessage `json:"soniox_tokens,omitempty"`
+
 	Extra map[string]json.RawMessage `json:"-"`
 }
 

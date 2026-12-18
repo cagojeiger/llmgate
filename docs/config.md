@@ -91,3 +91,19 @@ S3를 설정하면 기존 접두사 아래 `soniox-realtime/`에 업로드한다
 확인하지 못하면 저장 오류를 반환하고 백그라운드 업로드를 계속 재시도한다.
 완료 전에 파드가 강제로 교체되면 임시 볼륨의 미업로드 파일은 유실될 수 있다.
 [ADR 014](adr/014-soniox-realtime-capture.md)
+
+## Soniox 파일 전사
+
+`POST /v1/audio/transcriptions`에 multipart `file`과 `model=stt-async-v6`를
+보낸다. 게이트웨이는 `LLMGATE_SONIOX_API_KEY`로 파일을 올리고 Soniox 작업
+결과를 기다린다. 기존 `LLMGATE_MAX_REQUEST_BYTES`, `LLMGATE_REQUEST_TIMEOUT`,
+`LLMGATE_COMPLETE_TIMEOUT`이 이 요청에도 적용된다. 호출자의 허용 모델 목록을
+사용하는 경우 `stt-async-v6`를 넣는다.
+
+`language`는 Soniox의 언어 힌트, `prompt`는 전사 문맥으로 전달된다.
+`response_format`은 `json`(기본), `text`, `verbose_json`을 지원한다.
+`verbose_json`의 `soniox_tokens`는 Soniox 토큰을 순서대로 담고
+`start_ms`, `end_ms`를 그대로 유지한다. `duration`은 초 단위다.
+결과 싱크가 활성화되어 있으면 기존 전사 감사 기록에 입력 파일 바이트와
+최종 응답을 남긴다. 완료한 Soniox 작업과 업로드는 삭제를 시도한다.
+취소 시 Soniox에서 작업이 계속 처리 중이면 해당 작업과 파일은 남을 수 있다.
